@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>News Horizon – the world, live</title>
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&family=Barlow:wght@400;600&display=swap">
+<style>
+:root{--crimson:#8F1727;--deep:#3d0710;--ocean:#142F49;--emerald:#286B55;--ivory:#E8E2D8;--gold:#D9B66F;--ink:#10202f;--surf:#171717;--surf2:#2a2a2a;--line:rgba(255,255,255,.12);--disp:"Vineta BT","Barlow Condensed",Georgia,serif}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font-family:Arial,Helvetica,sans-serif;color:var(--ivory);min-height:100vh;padding-bottom:64px;
+ background:#000}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.08) 0 1px,transparent 1px 3px);opacity:.5}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 24px;margin-bottom:20px;position:relative;z-index:2;border-bottom:1px solid var(--line);background:rgba(0,0,0,.7)}
+.logo{font:700 1.5rem/1 Arial,Helvetica,sans-serif;letter-spacing:-.01em}
+.logo i{font-style:normal;color:var(--gold)}
+.meta{display:flex;gap:14px;align-items:center;font-weight:600}
+.install{display:none;font:700 .85rem Arial,Helvetica,sans-serif;color:#000;background:#fff;border:0;border-radius:999px;padding:7px 14px;cursor:pointer}
+.install:hover{background:#d9d9d9}
+.live{display:flex;align-items:center;gap:8px;background:var(--surf);border:1px solid var(--line);padding:5px 12px;border-radius:999px;font-weight:600;font-size:.85rem;letter-spacing:.06em}
+.live b{width:10px;height:10px;border-radius:50%;background:#ff4a5e;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.15}}
+main{display:grid;grid-template-columns:minmax(320px,.9fr) minmax(0,1.1fr);gap:28px;padding:0 28px 28px;position:relative;z-index:2;align-items:start}
+h1{font:400 clamp(2.4rem,5.5vw,4rem)/1.05 var(--disp);margin:8px 0 12px}
+.sub{margin:0 0 20px;max-width:36ch;opacity:.85;font-size:1.1rem}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:14px}
+form{display:grid;gap:12px}
+.bar{display:block;background:var(--surf2);border:1px solid transparent;border-radius:14px;padding:8px 16px}
+.bar:focus-within{border-color:rgba(255,255,255,.4)}
+.bar span{display:block;font-size:.85rem;color:#b4b4b4;font-weight:600}
+.bar input{width:100%;background:transparent;border:0;outline:none;color:var(--ivory);font:400 1.15rem Arial,Helvetica,sans-serif;padding:2px 0}
+.bar input::placeholder{color:rgba(232,226,216,.5);font-weight:400}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font:400 .85rem Arial,Helvetica,sans-serif;color:var(--ivory);background:transparent;border:1px solid var(--line);border-radius:999px;padding:4px 12px;cursor:pointer}
+.chip:hover,.chip:focus-visible{background:var(--surf2);border-color:rgba(255,255,255,.4);outline:none}
+.go{font:700 1.05rem Arial,Helvetica,sans-serif;cursor:pointer;color:#000;background:#fff;border:0;border-radius:999px;padding:12px}
+.go:hover{background:#d9d9d9}
+.go:focus-visible{outline:3px solid var(--ivory);outline-offset:3px}
+#status{margin:12px 2px 6px;font-size:.95rem;min-height:1.3em;opacity:.9}
+.tlwrap{max-height:42vh;overflow:auto;padding-right:6px}
+.tl{list-style:none;margin:0 0 0 6px;padding:0 0 0 18px;border-left:1px solid var(--line)}
+.tl li{position:relative;margin:0 0 10px;padding:10px 12px;background:var(--surf);border-radius:14px;cursor:pointer;border:1px solid var(--line)}
+.tl li::before{content:"";position:absolute;left:-28px;top:16px;width:11px;height:11px;border-radius:50%;background:var(--crimson);border:2px solid var(--gold)}
+.tl li.on{border-color:rgba(255,255,255,.4);background:var(--surf2)}
+.tl li.on::before{background:var(--gold)}
+.tl .when{font-size:.85rem;color:var(--gold);font-weight:600}
+.tl a{display:block;color:var(--ivory);font:400 1.1rem/1.25 var(--disp);text-decoration:none}
+.tl a:hover{text-decoration:underline}
+.tl .src{font-size:.85rem;opacity:.75}
+.stage{position:sticky;top:12px;height:min(78vh,720px);min-height:420px}
+#globe{position:absolute;inset:0;width:100%;height:100%;cursor:grab;touch-action:pan-y}
+#globe:active{cursor:grabbing}
+.flash{position:absolute;left:0;right:0;bottom:0;margin:auto;width:min(460px,94%);padding:14px 18px;border-radius:18px;border:1px solid rgba(255,255,255,.18);background:linear-gradient(120deg,var(--ocean),var(--emerald));box-shadow:0 12px 40px rgba(0,0,0,.45)}
+.flash.go{animation:hit .5s ease-out}
+@keyframes hit{0%{background:var(--ivory);transform:scale(1.04);box-shadow:0 0 0 0 rgba(232,226,216,.9)}100%{transform:none;box-shadow:0 12px 40px rgba(0,0,0,.45)}}
+.fm{display:flex;justify-content:space-between;font-weight:600;font-size:.9rem;color:var(--gold)}
+.flash a{display:block;margin:4px 0;color:var(--ivory);text-decoration:none;font:400 1.6rem/1.15 var(--disp)}
+.flash a:hover{text-decoration:underline}
+.fs{font-size:.85rem;opacity:.8}
+.ticker{position:fixed;left:0;right:0;bottom:0;height:54px;display:flex;align-items:center;z-index:5;background:linear-gradient(90deg,var(--ocean),var(--emerald));border-top:1px solid rgba(255,255,255,.18);overflow:hidden}
+.tag{flex:none;height:100%;display:flex;align-items:center;padding:0 18px;background:var(--gold);color:var(--crimson);font:700 .95rem Arial,Helvetica,sans-serif;letter-spacing:.06em;z-index:1}
+.track{display:flex;white-space:nowrap;animation:roll 120s linear infinite}
+.track span{padding:0 28px;font-weight:600;font-size:1.05rem}
+.track b{color:var(--gold);margin-right:8px}
+@keyframes roll{to{transform:translateX(-50%)}}
+@media (max-width:860px){main{grid-template-columns:1fr;padding:0 16px 24px}header{padding:14px 16px}.stage{position:relative;order:-1;height:420px;top:0}.tlwrap{max-height:none}.meta .utc{display:none}}
+@media (prefers-reduced-motion:reduce){.track,.live b,.flash.go{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">News Horizon</div>
+  <div class="meta"><button class="install" id="install" type="button">Install app</button><span class="utc" id="clock"></span><span class="live"><b></b>LIVE</span></div>
+</header>
+
+<main>
+  <section>
+    <h1>The world, live.</h1>
+    <p class="sub">Pick a topic, guess the timeline, and watch the globe jump to every story.</p>
+    <div class="panel">
+      <form id="f" autocomplete="off">
+        <label class="bar"><span>Topic</span><input id="topic" placeholder="ex: earthquake, elections, oil prices" required></label>
+        <label class="bar"><span>Estimated timeline</span><input id="when" placeholder="ex: last 2 weeks, march 2025, 2019-2021"></label>
+        <div class="chips" role="group" aria-label="Quick timelines">
+          <button type="button" class="chip" data-w="today">today</button>
+          <button type="button" class="chip" data-w="this week">this week</button>
+          <button type="button" class="chip" data-w="last 30 days">last 30 days</button>
+          <button type="button" class="chip" data-w="last 3 months">last 3 months</button>
+        </div>
+        <button class="go" type="submit">Search the world</button>
+      </form>
+    </div>
+    <div id="status" aria-live="polite">Tuning in…</div>
+    <div class="tlwrap"><ul class="tl" id="list"></ul></div>
+  </section>
+
+  <section class="stage">
+    <canvas id="globe" aria-label="Rotating globe showing where stories come from"></canvas>
+    <div class="flash" id="flash">
+      <div class="fm"><span id="fCountry">Connecting to the world</span><span id="fTime"></span></div>
+      <a id="fHead" href="#" target="_blank" rel="noopener">Waiting for the first headline</a>
+      <div class="fs" id="fSrc"></div>
+    </div>
+  </section>
+</main>
+
+<div class="ticker"><div class="tag">BREAKING</div><div class="track" id="track"></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=d=>d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+const MONTHS=['january','february','march','april','may','june','july','august','september','october','november','december'];
+const back=(n,u)=>{const d=new Date();if(u==='day')d.setDate(d.getDate()-n);if(u==='week')d.setDate(d.getDate()-7*n);if(u==='month')d.setMonth(d.getMonth()-n);if(u==='year')d.setFullYear(d.getFullYear()-n);return d};
+const gd=s=>new Date(s.replace(/^(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)Z$/,'$1-$2-$3T$4:$5:$6Z'));
+const timeAgo=d=>{const m=Math.max(1,Math.round((Date.now()-d)/6e4));if(m<60)return m+' min ago';const h=Math.round(m/60);return h<48?h+' h ago':Math.round(h/24)+' days ago'};
+const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+setInterval(()=>$('clock').textContent=new Date().toISOString().slice(11,16)+' UTC',1000);
+
+// Turns loose text like "last 2 weeks" or "march 2024" into a date range.
+function parseWhen(t){
+  t=t.toLowerCase().trim();const now=new Date();
+  if(!t)return{from:null,to:now};
+  if(t==='today')return{from:new Date(now.getFullYear(),now.getMonth(),now.getDate()),to:now};
+  if(t==='yesterday'){const a=back(1,'day');return{from:new Date(a.getFullYear(),a.getMonth(),a.getDate()),to:new Date(a.getFullYear(),a.getMonth(),a.getDate(),23,59)}}
+  let m=t.match(/(?:last|past)\s+(\d+)?\s*(day|week|month|year)s?/);
+  if(m)return{from:back(+(m[1]||1),m[2]),to:now};
+  m=t.match(/this\s+(week|month|year)/);
+  if(m){const f=new Date(now);if(m[1]==='week')f.setDate(f.getDate()-f.getDay());if(m[1]==='month')f.setDate(1);if(m[1]==='year'){f.setMonth(0);f.setDate(1)}return{from:f,to:now}}
+  m=t.match(/(\d{4})\s*(?:-|to|–)\s*(\d{4})/);
+  if(m)return{from:new Date(+m[1],0,1),to:new Date(+m[2],11,31)};
+  m=t.match(/([a-z]+)\s+(\d{4})/);
+  if(m&&MONTHS.some(x=>x.startsWith(m[1].slice(0,3)))){const i=MONTHS.findIndex(x=>x.startsWith(m[1].slice(0,3)));return{from:new Date(+m[2],i,1),to:new Date(+m[2],i+1,0)}}
+  m=t.match(/^(\d{4})$/);
+  if(m)return{from:new Date(+m[1],0,1),to:new Date(+m[1],11,31)};
+  return null;
+}
+
+async function runSearch(topic,range){
+  const p=new URLSearchParams({q:topic+' sourcelang:english',to:range.to.toISOString()});
+  if(range.from)p.set('from',range.from.toISOString());
+  const r=await fetch('/api/search?'+p);
+  const j=await r.json();
+  if(!r.ok)throw new Error(j.error||'Search failed');
+  return j;
+}
+
+/* ---------- globe ---------- */
+const ALIAS={'united states':'united states of america','czech republic':'czechia','south sudan':'s. sudan','bosnia and herzegovina':'bosnia and herz.','dominican republic':'dominican rep.','central african republic':'central african rep.','equatorial guinea':'eq. guinea','swaziland':'eswatini','macedonia':'north macedonia','congo, democratic republic of the':'dem. rep. congo','democratic republic of the congo':'dem. rep. congo',"cote d'ivoire":"côte d'ivoire",'burma':'myanmar','western sahara':'w. sahara'};
+const key=s=>{s=(s||'').toLowerCase().trim();return ALIAS[s]||s};
+const OVERRIDE={'united states of america':[-98,39],'russia':[60,60],'france':[2.5,46.5],'norway':[9,61],'canada':[-100,58]};
+let land=null,borders=null,centroids={},rot=[20,-20],target=null,pins=[],activeKey=null,drag=null;
+let feed=[],idx=-1,timer=null;
+
+const canvas=$('globe'),ctx=canvas.getContext('2d');
+const projection=d3.geoOrthographic().clipAngle(90);
+const path=d3.geoPath(projection,ctx);
+const grat=d3.geoGraticule10();
+let W=0,H=0,R=0;
+function resize(){
+  const dpr=devicePixelRatio||1,b=canvas.getBoundingClientRect();
+  W=b.width;H=b.height;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  R=Math.min(W,H)/2-26;projection.translate([W/2,H*.45]).scale(R);
+}
+new ResizeObserver(resize).observe(canvas);resize();
+
+fetch('https://cdn.jsdelivr.net/npm/world-atlas@2.0.2/countries-110m.json').then(r=>r.json()).then(t=>{
+  land=topojson.feature(t,t.objects.land);
+  borders=topojson.mesh(t,t.objects.countries,(a,b)=>a!==b);
+  topojson.feature(t,t.objects.countries).features.forEach(f=>{centroids[key(f.properties.name)]=OVERRIDE[key(f.properties.name)]||d3.geoCentroid(f)});
+  if(feed.length){buildPins();showItem(Math.max(0,idx))}
+}).catch(()=>{});
+
+function buildPins(){
+  const g={};
+  feed.forEach(a=>{
+    const c=key(a.sourcecountry);
+    a.ll=a.coord||centroids[c]||null;
+    a.k=a.coord?'w:'+a.title:c;
+    if(a.ll){(g[a.k]=g[a.k]||{k:a.k,ll:a.ll,count:0}).count++}
+  });
+  pins=Object.values(g);
+}
+
+function frame(t){
+  const cx=W/2,cy=H*.45;
+  if(drag){}
+  else if(target){const d=((target[0]-rot[0]+540)%360)-180;rot[0]+=d*.05+(reduce?0:.03);rot[1]+=(target[1]-rot[1])*.05}
+  else if(!reduce)rot[0]+=.2;
+  projection.rotate([rot[0],rot[1]]);
+  ctx.clearRect(0,0,W,H);
+  let g=ctx.createRadialGradient(cx,cy,R*.9,cx,cy,R*1.3);
+  g.addColorStop(0,'rgba(217,182,111,.45)');g.addColorStop(1,'rgba(217,182,111,0)');
+  ctx.fillStyle=g;ctx.beginPath();ctx.arc(cx,cy,R*1.3,0,7);ctx.fill();
+  g=ctx.createRadialGradient(cx-R*.35,cy-R*.35,R*.1,cx,cy,R);
+  g.addColorStop(0,'#24577f');g.addColorStop(.6,'#142F49');g.addColorStop(1,'#08131f');
+  ctx.fillStyle=g;ctx.beginPath();path({type:'Sphere'});ctx.fill();
+  ctx.strokeStyle='rgba(232,226,216,.12)';ctx.lineWidth=.6;ctx.beginPath();path(grat);ctx.stroke();
+  if(land){ctx.fillStyle='#286B55';ctx.beginPath();path(land);ctx.fill();
+    ctx.strokeStyle='rgba(232,226,216,.35)';ctx.lineWidth=.6;ctx.beginPath();path(borders);ctx.stroke()}
+  ctx.strokeStyle='rgba(217,182,111,.8)';ctx.lineWidth=2;ctx.beginPath();path({type:'Sphere'});ctx.stroke();
+  const c=[-rot[0],-rot[1]];
+  pins.forEach((p,i)=>{
+    if(d3.geoDistance(p.ll,c)>1.5)return;
+    const [x,y]=projection(p.ll),on=p.k===activeKey,r=(on?6:3.5)+Math.min(p.count,6)*.5;
+    const ph=((t/1400)+i*.37)%1;
+    ctx.strokeStyle=`rgba(${on?'232,226,216':'217,182,111'},${1-ph})`;ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,r+ph*(on?26:16),0,7);ctx.stroke();
+    ctx.fillStyle=on?'#E8E2D8':'#D9B66F';ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill();
+    ctx.strokeStyle='#3d0710';ctx.lineWidth=1.5;ctx.stroke();
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+canvas.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY};target=null;canvas.setPointerCapture(e.pointerId)});
+canvas.addEventListener('pointermove',e=>{if(!drag)return;rot[0]+=(e.clientX-drag.x)*.4;rot[1]=Math.max(-60,Math.min(60,rot[1]-(e.clientY-drag.y)*.4));drag={x:e.clientX,y:e.clientY}});
+canvas.addEventListener('pointerup',()=>{drag=null});
+
+/* ---------- feed ---------- */
+function showItem(i){
+  const a=feed[i];if(!a)return;idx=i;
+  const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
+  $('fCountry').textContent=a.wiki?'From the history books':(a.sourcecountry||'Somewhere on Earth');
+  $('fTime').textContent=a.wiki?'Wikipedia':timeAgo(gd(a.seendate));
+  const h=$('fHead');h.textContent=a.title;h.href=a.url;
+  $('fSrc').textContent=a.wiki?(a.snippet||'').slice(0,220):(a.domain||'');
+  if(a.ll){target=[-a.ll[0],-a.ll[1]];activeKey=a.k}else{target=null;activeKey=null}
+  document.querySelectorAll('#list li').forEach(li=>li.classList.toggle('on',+li.dataset.i===i));
+}
+function startCycle(){
+  clearInterval(timer);
+  timer=setInterval(()=>{
+    if(!feed.length||drag)return;
+    let n=idx;for(let k=0;k<feed.length;k++){n=(n+1)%feed.length;if(feed[n].ll)break}
+    showItem(n);
+  },6000);
+}
+function setFeed(arts){
+  feed=arts;idx=-1;buildPins();
+  $('list').innerHTML=arts.map((a,i)=>`<li data-i="${i}"><span class="when">${a.wiki?'Wikipedia':fmt(gd(a.seendate))+', '+esc(a.sourcecountry||'World')}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><div class="src">${esc(a.wiki?(a.snippet||'').slice(0,160):(a.domain||''))}</div></li>`).join('');
+  document.querySelectorAll('#list li').forEach(li=>li.addEventListener('click',e=>{if(e.target.tagName==='A')return;showItem(+li.dataset.i);startCycle()}));
+  const items=arts.slice(0,30).map(a=>`<span><b>${esc(a.wiki?'WIKIPEDIA':(a.sourcecountry||'World').toUpperCase())}</b>${esc(a.title)}</span>`).join('');
+  $('track').innerHTML=items+items;
+  $('track').style.animationDuration=Math.max(60,arts.length*6)+'s';
+  if(arts.length){showItem(Math.max(0,arts.findIndex(a=>a.ll)));startCycle()}
+}
+async function load(topic,range,label){
+  $('status').textContent='Digging through GDELT… this can take a few seconds.';
+  try{
+    const j=await runSearch(topic,range);
+    let s=`${j.articles.length} stories, ${label}.`;
+    if(j.source==='wikipedia')s+=' That timeline is older than GDELT’s 3 months, so these come from Wikipedia.';
+    if(j.clamped)s+=` GDELT’s article search covers about 3 months, so the start moved to ${fmt(new Date(j.from))}.`;
+    if(!j.articles.length)s='No stories found. Try a broader topic or timeline.';
+    $('status').textContent=s;setFeed(j.articles);
+  }catch(err){
+    $('status').textContent=location.protocol==='file:'?'Open this through the server: run node server.js, then visit http://localhost:3000':'Couldn’t fetch the news: '+err.message;
+  }
+}
+
+$('f').addEventListener('submit',e=>{
+  e.preventDefault();
+  const topic=$('topic').value.trim(),r=parseWhen($('when').value);
+  if(!r){$('status').textContent='Can’t read that timeline. Try “last 2 weeks”, “march 2025” or “2019-2021”.';return}
+  load(topic,r,`“${topic}”, ${r.from?fmt(r.from)+' to '+fmt(r.to):'any time'}`);
+});
+document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{$('when').value=c.dataset.w;$('when').focus()}));
+
+// World pulse on load: the last 24 hours of big stories.
+load('(breaking OR crisis OR war OR earthquake OR election OR protest)',{from:back(1,'day'),to:new Date()},'world pulse, last 24 hours');
+// Installable app: show an Install button when the browser allows it, and register the service worker.
+let installEvt=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('install').style.display='inline-block'});
+$('install').addEventListener('click',async()=>{if(!installEvt)return;installEvt.prompt();await installEvt.userChoice;installEvt=null;$('install').style.display='none'});
+addEventListener('appinstalled',()=>{$('install').style.display='none'});
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('/sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
