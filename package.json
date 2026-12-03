@@ -1,0 +1,13 @@
+{
+  "name": "news-horizon",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Search world news by topic and timeline on a live globe.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
