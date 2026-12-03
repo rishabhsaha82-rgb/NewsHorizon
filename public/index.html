@@ -111,7 +111,7 @@ form{display:grid;gap:12px}
   </section>
 </main>
 
-<div class="ticker"><div class="tag">BREAKING</div><div class="track" id="track"></div></div>
+<div class="ticker"><div class="tag">HEADLINES</div><div class="track" id="track"></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
@@ -147,7 +147,7 @@ function parseWhen(t){
 }
 
 async function runSearch(topic,range){
-  const p=new URLSearchParams({q:topic+' sourcelang:english',to:range.to.toISOString()});
+  const p=new URLSearchParams({q:topic,to:range.to.toISOString()});
   if(range.from)p.set('from',range.from.toISOString());
   const r=await fetch('/api/search?'+p);
   const j=await r.json();
@@ -232,7 +232,7 @@ function showItem(i){
   const a=feed[i];if(!a)return;idx=i;
   const f=$('flash');f.classList.remove('go');void f.offsetWidth;f.classList.add('go');
   $('fCountry').textContent=a.wiki?'From the history books':(a.sourcecountry||'Somewhere on Earth');
-  $('fTime').textContent=a.wiki?'Wikipedia':timeAgo(gd(a.seendate));
+  $('fTime').textContent=a.wiki?(a.year||'Wikipedia'):timeAgo(gd(a.seendate));
   const h=$('fHead');h.textContent=a.title;h.href=a.url;
   $('fSrc').textContent=a.wiki?(a.snippet||'').slice(0,220):(a.domain||'');
   if(a.ll){target=[-a.ll[0],-a.ll[1]];activeKey=a.k}else{target=null;activeKey=null}
@@ -248,24 +248,30 @@ function startCycle(){
 }
 function setFeed(arts){
   feed=arts;idx=-1;buildPins();
-  $('list').innerHTML=arts.map((a,i)=>`<li data-i="${i}"><span class="when">${a.wiki?'Wikipedia':fmt(gd(a.seendate))+', '+esc(a.sourcecountry||'World')}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><div class="src">${esc(a.wiki?(a.snippet||'').slice(0,160):(a.domain||''))}</div></li>`).join('');
+  $('list').innerHTML=arts.map((a,i)=>`<li data-i="${i}"><span class="when">${a.wiki?esc(a.year||'Wikipedia'):fmt(gd(a.seendate))+', '+esc(a.sourcecountry||'World')}</span><a href="${esc(a.url)}" target="_blank" rel="noopener">${esc(a.title)}</a><div class="src">${esc(a.wiki?(a.snippet||'').slice(0,160):(a.domain||''))}</div></li>`).join('');
   document.querySelectorAll('#list li').forEach(li=>li.addEventListener('click',e=>{if(e.target.tagName==='A')return;showItem(+li.dataset.i);startCycle()}));
-  const items=arts.slice(0,30).map(a=>`<span><b>${esc(a.wiki?'WIKIPEDIA':(a.sourcecountry||'World').toUpperCase())}</b>${esc(a.title)}</span>`).join('');
+  const items=arts.slice(0,30).map(a=>`<span><b>${esc(a.wiki?(a.year||'WIKIPEDIA'):(a.sourcecountry||'World').toUpperCase())}</b>${esc(a.title)}</span>`).join('');
   $('track').innerHTML=items+items;
   $('track').style.animationDuration=Math.max(60,arts.length*6)+'s';
   if(arts.length){showItem(Math.max(0,arts.findIndex(a=>a.ll)));startCycle()}
 }
+function statusFor(j,label){
+  const g=j.sources.gdelt,w=j.sources.wikipedia;
+  let s=`${j.articles.length} results, ${label}: ${g.count||0} news, ${w.count||0} Wikipedia.`;
+  if(g.skipped)s+=' News search only covers the last 3 months, so older timelines show Wikipedia only.';
+  else if(g.error)s+=' News is unavailable right now ('+g.error+').';
+  if(w.error)s+=' Wikipedia is unavailable right now.';
+  return s;
+}
 async function load(topic,range,label){
-  $('status').textContent='Digging through GDELT… this can take a few seconds.';
+  $('status').textContent='Searching the news and Wikipedia…';
   try{
     const j=await runSearch(topic,range);
-    let s=`${j.articles.length} stories, ${label}.`;
-    if(j.source==='wikipedia')s+=' That timeline is older than GDELT’s 3 months, so these come from Wikipedia.';
-    if(j.clamped)s+=` GDELT’s article search covers about 3 months, so the start moved to ${fmt(new Date(j.from))}.`;
-    if(!j.articles.length)s='No stories found. Try a broader topic or timeline.';
+    let s=statusFor(j,label);
+    if(!j.articles.length)s='No articles found. Try a broader topic or timeline.';
     $('status').textContent=s;setFeed(j.articles);
   }catch(err){
-    $('status').textContent=location.protocol==='file:'?'Open this through the server: run node server.js, then visit http://localhost:3000':'Couldn’t fetch the news: '+err.message;
+    $('status').textContent=location.protocol==='file:'?'Open this through the server: run node server.js, then visit http://localhost:3000':'Couldn’t fetch results: '+err.message;
   }
 }
 
@@ -277,8 +283,20 @@ $('f').addEventListener('submit',e=>{
 });
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>{$('when').value=c.dataset.w;$('when').focus()}));
 
-// World pulse on load: the last 24 hours of big stories.
-load('(breaking OR crisis OR war OR earthquake OR election OR protest)',{from:back(1,'day'),to:new Date()},'world pulse, last 24 hours');
+// Home feed: what happened on this date across history.
+async function loadToday(){
+  $('status').textContent='Tuning in…';
+  try{
+    const r=await fetch('/api/today');
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||'Request failed');
+    $('status').textContent=statusFor(j,'world pulse and this day in history');
+    setFeed(j.articles);
+  }catch(err){
+    $('status').textContent=location.protocol==='file:'?'Open this through the server: run node server.js, then visit http://localhost:3000':'Couldn’t fetch results: '+err.message;
+  }
+}
+loadToday();
 // Installable app: show an Install button when the browser allows it, and register the service worker.
 let installEvt=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;$('install').style.display='inline-block'});

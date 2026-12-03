@@ -2,8 +2,9 @@
 
 Search world news by topic and timeline on a live globe.
 
-- Last 3 months: GDELT (live news)
-- Older than that: Wikipedia (all of history)
+- Two sources searched together: GDELT (live news, about the last 3 months) and Wikipedia (all of history)
+- Results from both are mixed into one list on the globe
+- Older timelines skip GDELT automatically and show Wikipedia only
 - Installable as an app (PWA)
 
 ## Run on your computer
@@ -24,4 +25,5 @@ The free plan sleeps after 15 minutes without visitors, so the first load after 
 ## Notes
 
 - GDELT allows about one request every 5 seconds. The server queues requests and caches results for 10 minutes.
-- GDELT's article search only covers about the last 3 months.
+- If one source fails, the other still shows.
+- Wikipedia has no date filter, so the timeline works by adding the years to its search.
